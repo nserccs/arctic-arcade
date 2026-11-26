@@ -1192,7 +1192,7 @@ function qLoad(){try{const p=JSON.parse(localStorage.getItem(qKey())||'null');if
 const ord=QUIZ.map((_,i)=>i);for(let i=ord.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}return{ord,res:[]}}
 function qSave(){if(!QZ)return;try{localStorage.setItem(qKey(),JSON.stringify({ord:QZ.ord,res:QZ.res}))}catch(e){}}
 function quizStart(){const p=qLoad(),k=p.res.length;
-QZ={ord:p.ord,res:p.res.map(Boolean),k,start:k,req:Math.min(QBLK,QN-k),phase:k>=QN?'already':'q',pick:null,ok:false,bonus:0,idle:0,offT:0,pops:[],sub:-1};
+QZ={ord:p.ord,res:p.res.map(Boolean),k,start:k,req:Math.min(QBLK,QN-k),phase:k>=QN?'already':'q',pick:null,ok:false,bonus:p.res.filter(Boolean).length*QPTS,idle:0,offT:0,pops:[],sub:-1};
 if(QZ.phase==='already')quizSubmit()}
 const qCur=()=>QZ.ord[QZ.k];
 function quizTotal(){return runPts+(QZ?QZ.bonus:0)}
