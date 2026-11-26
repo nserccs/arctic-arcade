@@ -660,7 +660,7 @@ const DB_URL='https://nserc-arcade-default-rtdb.firebaseio.com';
 const DB_ON=!/YOUR-PROJECT/.test(DB_URL);
 let devId='';try{devId=localStorage.getItem('nserc-dev')||'';if(!/^[a-z0-9]{6}$/.test(devId)){devId=Math.random().toString(36).slice(2,8).padEnd(6,'x');localStorage.setItem('nserc-dev',devId)}}catch(e){}
 if(!devId)devId=Math.random().toString(36).slice(2,8).padEnd(6,'x');
-async function refreshBoard(){if(!DB_ON)return;try{const r=await fetch(DB_URL+'/scores_arcade.json?orderBy="score"&limitToLast=10',{cache:'no-store'});if(!r.ok)throw 0;const o=await r.json()||{};
+async function refreshBoard(){if(!DB_ON)return;try{let r=await fetch(DB_URL+'/scores_arcade.json?orderBy="score"&limitToLast=10',{cache:'no-store'});if(!r.ok)r=await fetch(DB_URL+'/scores_arcade.json',{cache:'no-store'});if(!r.ok)throw 0;const o=await r.json()||{};
 board=Object.keys(o).map(k=>Object.assign({id:k},o[k])).filter(x=>x&&typeof x.score==='number').sort((a,b)=>b.score-a.score).slice(0,10);isGlobal=true}catch(e){if(!board.length)isGlobal=false}
 if(VIEW)renderBoard()}
 function startLbLangCycle(){setInterval(()=>{if(document.hidden)return;LANG=LANG==='fr'?'en':'fr';applyLang()},30000)}
@@ -1117,8 +1117,8 @@ const WEIGHTS_NOTE='Unified points = raw score x game weight (ICE 8, DIVE 10, HO
 function overallBest(){return Math.max(0,...Object.values(bestPts))}
 function plate(x,y,w,h,a){ctx.globalAlpha=a===undefined?.78:a;R(x,y,w,h,C.dark);ctx.globalAlpha=1;R(x,y,w,1,'rgba(93,255,176,.45)');R(x,y+h-1,w,1,'rgba(93,255,176,.45)')}
 function hudPts(raw,w){const pts=Math.round(raw*w),n=String(pts).length,wd=Math.max(3,n)*16+12;plate(Math.round(W/2-wd/2),6,wd,28);txt(String(pts),W/2,12,C.white,16,'center');const bp=bestPts[G.id]||0;if(bp>0){const bt=(T('G-048')+' ')+bp;plate(2,H-26,bt.length*8+8,14);txt(bt,6,H-23,C.cyan)}}
-function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;H=Math.max(300,Math.min(400,Math.round(W*h/w)));cv.width=W;cv.height=H;const s=Math.min(w/W,h/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';stage.style.setProperty('--u',(Math.floor(W*s)/W)+'px');ctx.imageSmoothingEnabled=false;ICE.resize()}
-addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,150));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;H=Math.max(300,Math.min(400,Math.round(W*h/w)));const dpr=window.devicePixelRatio||1,s=Math.min(w/W,h/H),k=Math.max(1,Math.min(12,Math.floor(W*s*dpr/W+1e-6))),cssW=W*k/dpr,cssH=H*k/dpr;cv.width=W*k;cv.height=H*k;ctx.setTransform(k,0,0,k,0,0);cv.style.width=cssW+'px';cv.style.height=cssH+'px';stage.style.setProperty('--u',(cssW/W)+'px');ctx.imageSmoothingEnabled=false;ICE.resize()}
+(function wd(){const m=matchMedia('(resolution: '+(window.devicePixelRatio||1)+'dppx)');const f=()=>{resize();m.removeEventListener&&m.removeEventListener('change',f);wd()};m.addEventListener?m.addEventListener('change',f):0})();addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,150));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 const RESET_S=10;
 /* ---- shared tidy layout ---- */
 const GCOL=['#2bd9a0','#7fd0ff','#9b7bff'];
